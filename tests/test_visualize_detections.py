@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from visualize_detections import compose_preview, export_video
+from demo.visualize_detections import compose_preview, export_video
 
 
 class PreviewTests(unittest.TestCase):

@@ -23,6 +23,24 @@ I used FastSAM to separate foreground and background regions for the combined co
 
 In this run, mAP@0.50 fell by **29.21 percentage points** under the combined attack while SSIM remained **0.9901**. [Full measurements including LPIPS, PSNR and timing](evaluation/validation_metrics.csv)
 
+## How to read the comparison
+
+I kept the detector checkpoint and validation labels fixed. The two single-effect conditions give the combined run a point of comparison. **Vanishing** asks whether the detector loses real objects. **Fabrication** asks whether it reports extra objects. Either change can affect both precision and recall, so I recorded both metrics for every condition.
+
+| Question | Evidence from this run |
+| :--- | :--- |
+| How many reported detections were correct? | Precision fell from 56.30% to 24.08% between the clean and combined conditions. |
+| How many labeled objects were recovered? | Recall fell from 43.38% to 21.22%. |
+| What did combining the two change? | Combined mAP@0.50 was 8.76 percentage points below vanishing, the lower-scoring single condition. |
+
+SSIM summarizes image similarity. A high value alone cannot establish that the changes were invisible to viewers. The table describes one detector and one validation split. The public demo renders detections and the CSV preserves the experiment results. Running the demo alone will not recreate the four experimental conditions.
+
+### From an annotation to the comparison video
+
+[Label conversion](data/preprocessing.py) skips ignored regions and categories outside the ten detection classes. For example, take a 1,000 × 500 image with a car at top-left (100, 50) and size 200 × 100. VisDrone category 4 becomes YOLO class 3. The center is (200, 100), so the normalized row is `3 0.200000 0.200000 0.200000 0.200000`.
+
+[Video export](demo/visualize_detections.py) selects a source frame for each output timestamp. Both panels use that same frame, even when the export rate is lower than the input rate. The renderer checks a temporary video before replacing the destination, so a failed inference midway through export leaves the previous file intact.
+
 ## Repository map
 
 | Task | Source | What to look for |
